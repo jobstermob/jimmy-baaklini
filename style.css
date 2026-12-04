@@ -196,7 +196,7 @@ main>section { position:relative }
 .chapter-view main>section { min-height:100svh; padding-bottom:90px }
 .chapter-view main>section:not(.hero) { padding-top:clamp(104px,9.5vw,155px) }
 .hero-stage { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:clamp(24px,4vw,78px) }
-.hero-portrait { display:block; justify-self:center; width:min(100%,42svh,440px); height:auto; margin:28px 0; border-radius:3px }
+.hero-portrait { display:block; justify-self:center; width:min(100%,50svh,416px); height:auto; margin:28px 0; border-radius:4px; outline:1px solid rgb(244 239 232 / 29%); outline-offset:5px }
 .reading .hero-portrait { display:none }
 .hero-type { max-width:55rem }
 .hero-rail { justify-content:flex-start; gap:2rem }
@@ -227,5 +227,5 @@ main>section { position:relative }
 
 @media(max-width:700px){
   .hero-stage { grid-template-columns:1fr; gap:8px }
-  .hero-portrait { width:min(100%,345px); justify-self:start; margin:6px 0 24px }
+  .hero-portrait { width:min(90%,294px); justify-self:center; margin:6px 0 24px }
 }
