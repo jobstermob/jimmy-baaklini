@@ -195,7 +195,9 @@ main>section { position:relative }
 /* Only the current chapter participates in document scrolling. */
 .chapter-view main>section { min-height:100svh; padding-bottom:90px }
 .chapter-view main>section:not(.hero) { padding-top:clamp(104px,9.5vw,155px) }
-.hero-stage { grid-template-columns:1fr }
+.hero-stage { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:clamp(24px,4vw,78px) }
+.hero-portrait { display:block; justify-self:center; width:min(100%,42svh,440px); height:auto; margin:28px 0; border-radius:3px }
+.reading .hero-portrait { display:none }
 .hero-type { max-width:55rem }
 .hero-rail { justify-content:flex-start; gap:2rem }
 .chapter-next { position:fixed; z-index:6; right:var(--gutter); bottom:max(16px,env(safe-area-inset-bottom)); color:var(--white); background:var(--black); border:1px solid #827a7f; padding:12px 18px; border-radius:30px; text-decoration:none; font:600 .85rem var(--sans) }
@@ -222,3 +224,8 @@ main>section { position:relative }
   .hero-rail { gap:8px 18px }
 }
 .zoom-mark { background:#252a2c }
+
+@media(max-width:700px){
+  .hero-stage { grid-template-columns:1fr; gap:8px }
+  .hero-portrait { width:min(100%,345px); justify-self:start; margin:6px 0 24px }
+}
