@@ -112,8 +112,7 @@ tiles.querySelectorAll('a').forEach(tile => tile.addEventListener('click', event
   if (location.hash !== tile.hash) location.hash = tile.hash;
   else revealCase(tile.hash);
 }));
-window.addEventListener('hashchange', () => revealCase(location.hash));
-if (location.hash) revealCase(location.hash);
+
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function motionAllowed() {
@@ -121,7 +120,7 @@ function motionAllowed() {
 }
 const sectionLinks = [...document.querySelectorAll('.quick-nav a')];
 const employerLinks = [...experienceNav.children];
-const chapterSections = sectionLinks.map(link => document.querySelector(link.hash));
+
 function markCurrent(links, targets) {
   let current = -1;
   for (let i = 0; i < targets.length; i++) {
@@ -138,9 +137,9 @@ function paintPosition() {
   pendingFrame = false;
   const range = document.documentElement.scrollHeight - innerHeight;
   document.documentElement.style.setProperty('--progress', Math.min(1, Math.max(0, scrollY / (range || 1))));
-  markCurrent(sectionLinks, chapterSections);
+
   markCurrent(employerLinks, experiences);
-  updateScrollChapter();
+
 }
 function queuePosition() {
   if (pendingFrame) return;
@@ -159,45 +158,46 @@ const reveal = new IntersectionObserver(entries => {
 }, {threshold:.12});
 document.querySelectorAll('section h2,.grid article,.viewer,.project-tile').forEach(node => reveal.observe(node));
 
-// Native scrolling remains available. Direct chapter links get a brief two-part curtain.
 const curtain = one('.chapter-wipe');
 const chapters = [...document.querySelectorAll('main > section')];
-chapters.slice(1).forEach((section, index) => {
-  const edge = document.createElement('div');
-  edge.className = 'chapter-edge';
-  edge.style.backgroundColor = getComputedStyle(chapters[index]).backgroundColor;
-  edge.setAttribute('aria-hidden','true');
-  section.prepend(edge);
-});
+const nextChapter = one('.chapter-next');
+const chapterNames = ['Introduction', 'FYP', 'Experience', 'Projects', 'Highlights', 'Contact'];
+let activeSection;
 let sequence = 0;
-let navigating = false;
-let lastScroll = scrollY;
-let activeChapter = chapterAt(innerHeight * .5);
 
-function chapterAt(line) {
-  if (scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1) {
-    return chapters.length - 1;
+function showDestination(hash, focus) {
+  const target = document.getElementById(hash.slice(1)) || chapters[0];
+  const section = target.closest('main > section') || chapters[0];
+  for (const chapter of chapters) chapter.hidden = chapter !== section;
+  activeSection = section;
+  for (const link of sectionLinks) {
+    if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
-  let index = chapters.length - 1;
-  while (index > 0 && chapters[index].getBoundingClientRect().top > line) index--;
-  return index;
+  const nextIndex = (chapters.indexOf(section) + 1) % chapters.length;
+  nextChapter.href = '#' + chapters[nextIndex].id;
+  nextChapter.textContent = nextIndex ? 'Next · ' + chapterNames[nextIndex] + ' ↓' : 'Back to introduction ↑';
+  nextChapter.hidden = false;
+  one('footer').hidden = section.id !== 'contact';
+  if (target.closest('.index details')) revealCase(hash);
+  else if (target !== section) target.scrollIntoView({behavior:'instant'});
+  else window.scrollTo({top:0,behavior:'instant'});
+  if (focus) {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+  }
+  queuePosition();
 }
 
-function updateScrollChapter() {
-  const direction = Math.sign(scrollY - lastScroll);
-  lastScroll = scrollY;
-  if (!direction || navigating) return;
-  // Two thresholds prevent tiny scroll reversals from replaying the same transition.
-  const index = chapterAt(innerHeight * (direction > 0 ? .44 : .56));
-  if ((index - activeChapter) * direction <= 0) return;
-  activeChapter = index;
-  if (motionAllowed() && !menu.open && !photo.open) {
-    playWipe(chapters[index], direction > 0);
-  }
+function restoreDestination() {
+  cancelWipe();
+  showDestination(location.hash, true);
 }
+window.addEventListener('hashchange', restoreDestination);
+document.body.classList.add('chapter-view');
+showDestination(location.hash, false);
 function cancelWipe() {
   sequence++;
-  navigating = false;
   curtain.getAnimations().forEach(animation => animation.cancel());
   curtain.hidden = true;
 }
@@ -207,7 +207,6 @@ reducedMotion.addEventListener('change', cancelWipe);
 async function playWipe(section, forward, onCovered) {
   cancelWipe();
   const id = sequence;
-  navigating = Boolean(onCovered);
   const heading = section.querySelector('h1,h2');
   curtain.firstElementChild.textContent = section.id === 'home' ? 'Jimmy Baaklini' : heading.textContent.trim().replace(/\.$/,'');
   const color = getComputedStyle(section).backgroundColor;
@@ -228,7 +227,6 @@ async function playWipe(section, forward, onCovered) {
     if (error.name!=='AbortError') throw error;
   } finally {
     if (id === sequence) {
-      if (navigating) activeChapter = chapterAt(innerHeight * .5);
       cancelWipe();
     }
   }
@@ -240,18 +238,15 @@ document.addEventListener('click', event => {
   const section = document.getElementById(link.hash.slice(1));
   if (!chapters.includes(section)) return;
   if (menu.open) menu.close();
-  if (!motionAllowed()) {
-    section.tabIndex = -1;
-    section.focus({preventScroll:true});
-    return;
-  }
   event.preventDefault();
-  playWipe(section, section.getBoundingClientRect().top >= 0, () => {
-    if (location.hash !== link.hash) history.pushState(null,'',link.hash);
-    section.scrollIntoView({behavior:'instant',block:'start'});
-    section.tabIndex=-1;
-    section.focus({preventScroll:true});
-    activeChapter = chapters.indexOf(section);
-    lastScroll = scrollY;
-  });
+  const visit = () => {
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    showDestination(link.hash, true);
+  };
+  if (!motionAllowed() || section === activeSection) {
+    cancelWipe();
+    visit();
+  } else {
+    playWipe(section, chapters.indexOf(section) > chapters.indexOf(activeSection), visit);
+  }
 });

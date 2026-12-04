@@ -18,7 +18,7 @@
     }
   }
 
-  const hero = document.querySelector('.hero');
+  const container = canvas.closest('.direction-globe');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   let targetX = 0, targetY = 0, offsetX = 0, offsetY = 0, frame = 0;
   function draw() {
@@ -92,15 +92,15 @@
     if(Math.abs(targetX-offsetX)+Math.abs(targetY-offsetY)>.003) schedule();
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
-  hero.addEventListener('pointermove',event=>{
+  container.addEventListener('pointermove',event=>{
     if(!motion.matches||event.pointerType!=='mouse'||document.body.classList.contains('reading')) return;
-    const b=hero.getBoundingClientRect();
+    const b=container.getBoundingClientRect();
     targetX=2*(event.clientX-b.left)/b.width-1;
     targetY=1-2*(event.clientY-b.top)/b.height;
     schedule();
   });
   function reset(){targetX=targetY=0;if(!motion.matches)offsetX=offsetY=0;schedule();}
-  hero.addEventListener('pointerleave',reset);
+  container.addEventListener('pointerleave',reset);
   motion.addEventListener('change',reset);
   new ResizeObserver(schedule).observe(canvas.parentElement);
   schedule();

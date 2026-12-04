@@ -190,14 +190,35 @@ body:has(dialog[open]) { overflow:hidden }
 .chapter-wipe { position:fixed; inset:0; z-index:18; display:grid; place-items:center; pointer-events:none; background:var(--curtain,#ffabc8); color:#201e1f; will-change:transform }
 .chapter-wipe span { font:italic clamp(2.6rem,8vw,8rem)/1.15 Georgia,serif; letter-spacing:-.055em; text-align:center; padding:20px }
 main>section { position:relative }
-.chapter-edge { position:absolute; top:-1px; left:0; right:0; height:clamp(18px,4vw,60px); clip-path:polygon(0 0,100% 0,100% 0); pointer-events:none }
-@supports (animation-timeline:view()) {
-  @media(prefers-reduced-motion:no-preference) {
-    body:not(.reading) .chapter-edge {
-      animation:chapter-fold linear both; animation-timeline:view(); animation-range:entry 0% cover 52%;
-    }
-  }
-}
-@keyframes chapter-fold { 0%{clip-path:polygon(0 0,100% 0,100% 0)} 30%{clip-path:polygon(0 0,100% 0,100% 100%)} 100%{clip-path:polygon(0 0,100% 0,100% 0)} }
-.reading .chapter-edge { display:none }
 @media(max-width:360px){.brand span{font-size:.98rem}.controls{gap:4px}}
+
+/* Only the current chapter participates in document scrolling. */
+.chapter-view main>section { min-height:100svh; padding-bottom:90px }
+.chapter-view main>section:not(.hero) { padding-top:clamp(104px,9.5vw,155px) }
+.hero-stage { grid-template-columns:1fr }
+.hero-type { max-width:55rem }
+.hero-rail { justify-content:flex-start; gap:2rem }
+.chapter-next { position:fixed; z-index:6; right:var(--gutter); bottom:max(16px,env(safe-area-inset-bottom)); color:var(--white); background:var(--black); border:1px solid #827a7f; padding:12px 18px; border-radius:30px; text-decoration:none; font:600 .85rem var(--sans) }
+.chapter-next:hover { color:var(--pink) }
+.direction-head { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; margin-bottom:36px }
+.direction-head h2 { margin-bottom:0 }
+.direction-globe { width:100%; max-width:540px; justify-self:end }
+.employer-mark { width:160px; height:56px; padding:9px 14px; margin-bottom:16px; border:1px solid #0002; border-radius:5px; background:#fff; display:grid; place-items:center }
+.employer-mark img { width:100%; height:100%; min-height:0; object-fit:contain }
+#contact address { display:grid; justify-items:start }
+#contact address a { display:inline-flex; align-items:center; gap:12px; min-height:44px }
+#contact address svg { flex:none }
+@media(max-width:880px){
+  :root { scroll-padding-top:118px }
+  header { height:102px; padding-bottom:40px }
+  .quick-nav { display:flex; position:absolute; inset:auto var(--gutter) 0; height:40px; justify-content:space-between; gap:6px }
+  .quick-nav a { font-size:clamp(.68rem,2.8vw,.85rem); padding-block:8px }
+  .chapter-view main>.hero { padding-top:102px }
+  .chapter-view main>section:not(.hero) { padding-top:134px }
+}
+@media(max-width:700px){
+  .direction-head { grid-template-columns:1fr }
+  .direction-globe { max-width:390px; justify-self:center }
+  .hero-rail { gap:8px 18px }
+}
+.zoom-mark { background:#252a2c }
